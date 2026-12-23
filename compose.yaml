@@ -1,0 +1,13 @@
+name: system-design-site
+services:
+  web:
+    build: .
+    init: true
+    ports:
+      - "127.0.0.1:5173:5173"
+    volumes:
+      - .:/app
+      # Packages live in a Docker volume, never in the project folder on the PC.
+      - node_modules:/app/node_modules
+volumes:
+  node_modules:

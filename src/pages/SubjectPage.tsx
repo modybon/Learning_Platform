@@ -1,0 +1,102 @@
+import { useState } from 'react'
+import { Link } from 'react-router'
+import { FlowDiagram } from '../components/FlowDiagram'
+import { useSimulation } from '../components/useSimulation'
+import type { Track } from '../content/course'
+import { lessonPath, lessons } from '../content/lessons'
+import { passMark } from '../content/quiz'
+import { testKey, tests } from '../content/tests'
+import { useAllProgress } from '../progress'
+import type { Config } from '../sim/loadBalancer'
+import { useTrackProgress } from './useTrackProgress'
+
+const demo: Config = { traffic: 460, serverCount: 3, balancer: true, algorithm: 'round-robin', healthChecks: true, slowServer: false }
+
+function ServerDemo() {
+  const { state } = useSimulation(demo)
+  return <FlowDiagram config={demo} state={state} running className="h-[300px] w-full sm:h-[380px]" />
+}
+
+const messy = `function p(d, x) {
+  let r = 0
+  for (const i of d) r += i.a * i.b
+  if (x) r = r * 0.9
+  return r * 1.2
+}`
+const clean = `const orderPrice = (items, isMember) => {
+  const sum = addUp(items)
+  const discounted = isMember
+    ? withDiscount(sum) : sum
+  return withTax(discounted)
+}`
+
+function CodeDemo() {
+  const [tidy, setTidy] = useState(false)
+  return (
+    <div className="min-w-0">
+      <pre aria-live="polite" className="min-h-52 overflow-x-auto rounded-2xl bg-[#10223a] p-5 font-mono text-sm leading-relaxed text-[#eaf3fa] sm:p-7 sm:text-base">{tidy ? clean : messy}</pre>
+      <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2">
+        <button type="button" className="btn border border-ink" onClick={() => setTidy(!tidy)}>{tidy ? 'Show the messy code' : 'Clean it up'}</button>
+        <p>{tidy ? 'Now it explains itself.' : 'What does this function do?'}</p>
+      </div>
+    </div>
+  )
+}
+
+export function SubjectPage({ track }: { track: Track }) {
+  const all = useAllProgress()
+  const { next, started, statusOf } = useTrackProgress(track)
+  return (
+    <>
+      <title>{`${track.title} | Engineering lab`}</title>
+      <section className="bg-band">
+        <div className="wrap grid items-center gap-8 py-10 md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:py-16">
+          <div>
+            <h1 className="text-[clamp(2.25rem,4.5vw,3.25rem)]">{track.headline}</h1>
+            <p className="mt-4 max-w-[48ch] text-lg">{track.intro}</p>
+            {next && <Link to={lessonPath(next)} className="btn mt-6 bg-accent text-[#10223a]">{started ? 'Continue' : 'Start'} with {next.title}</Link>}
+          </div>
+          {track.id === 'system-design' ? <ServerDemo /> : <CodeDemo />}
+        </div>
+      </section>
+      <section className="wrap py-12 lg:py-16">
+        <h2 className="text-3xl">Modules</h2>
+        <p className="mt-2 text-muted">Start anywhere. Each finished module ends with a test that connects its topics.</p>
+        <div className="mt-8 grid gap-x-10 gap-y-9 sm:grid-cols-2 lg:grid-cols-3">
+          {track.modules.map((module) => (
+            <section key={module.title}>
+              <h3 className="border-b-2 border-ink pb-2 text-xl">{module.title}</h3>
+              <ul>
+                {module.lessons.map((title) => {
+                  const lesson = lessons.find((l) => l.title === title)
+                  return (
+                    <li key={title} className="border-b border-line">
+                      {lesson ? (
+                        <Link to={lessonPath(lesson)} className="-mx-3 flex min-h-12 items-center justify-between gap-3 bg-band px-3 font-semibold hover:underline">
+                          {title}<span className="text-sm">{statusOf(lesson)}</span>
+                        </Link>
+                      ) : (
+                        <span className="flex min-h-12 items-center justify-between gap-3 text-muted">{title}<span className="text-sm">Planned</span></span>
+                      )}
+                    </li>
+                  )
+                })}
+                {tests.filter((t) => t.module === module.title).map((test) => {
+                  const best = all[testKey(test)]?.quizScore ?? 0
+                  return (
+                    <li key={test.id}>
+                      <Link to={`/test/${test.id}`} className="-mx-3 flex min-h-12 items-center justify-between gap-3 bg-accent px-3 font-semibold text-[#10223a] hover:underline">
+                        {test.title}
+                        <span className="text-sm">{best >= passMark(test.questions) ? `Passed, ${best} of ${test.questions.length}` : best > 0 ? `Best ${best} of ${test.questions.length}` : `${test.minutes} minutes`}</span>
+                      </Link>
+                    </li>
+                  )
+                })}
+              </ul>
+            </section>
+          ))}
+        </div>
+      </section>
+    </>
+  )
+}
