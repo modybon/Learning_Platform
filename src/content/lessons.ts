@@ -19,6 +19,7 @@ import { IndexingLesson } from '../lessons/IndexingLesson'
 import { ReplicationLesson } from '../lessons/ReplicationLesson'
 import { ShardingLesson } from '../lessons/ShardingLesson'
 import { ChatLesson, FeedLesson, ShortenerLesson, VideoLesson } from '../lessons/caseLessons'
+import { RidesLesson, SuggestionsLesson, SyncLesson, TicketsLesson } from '../lessons/moreCaseLessons'
 import { CleanCodeLesson, CouplingLesson, PatternsLesson, RefactoringLesson, SolidLesson } from '../lessons/codeLessons'
 import { FailureLesson } from '../lessons/FailureLesson'
 import { QueueLesson } from '../lessons/QueueLesson'
@@ -37,7 +38,7 @@ import { DataModelLab } from '../labs/DataModelLab'
 import { IndexingLab } from '../labs/IndexingLab'
 import { ReplicationLab } from '../labs/ReplicationLab'
 import { ShardingLab } from '../labs/ShardingLab'
-import { ChatLab, FeedLab, ShortenerLab, VideoLab } from '../labs/caseLabs'
+import { ChatLab, FeedLab, RidesLab, ShortenerLab, SuggestionsLab, SyncLab, TicketsLab, VideoLab } from '../labs/caseLabs'
 import { CleanCodeLab, ReviewLab, SolidLab } from '../labs/CodeLab'
 import { CouplingLab } from '../labs/CouplingLab'
 import { PatternsLab } from '../labs/PatternsLab'
@@ -61,6 +62,7 @@ import { indexingMissions } from '../sim/indexing'
 import { replicationMissions } from '../sim/replication'
 import { shardingMissions } from '../sim/sharding'
 import { chatMissions, feedMissions, shortenerMissions, videoMissions } from '../sim/cases'
+import { ridesMissions, suggestionsMissions, syncMissions, ticketsMissions } from '../sim/moreCases'
 import { cleanMissions, solidMissions } from '../sim/codeReading'
 import { couplingMissions } from '../sim/coupling'
 import { patternMissions } from '../sim/patterns'
@@ -78,6 +80,7 @@ import { missions as loadBalancingMissions } from '../sim/missions'
 import { clientServerQuiz, dnsQuiz, httpQuiz, latencyQuiz } from './basicsQuizzes'
 import { capQuiz, dataModelQuiz, indexingQuiz, replicationQuiz, shardingQuiz } from './dataQuizzes'
 import { chatQuiz, feedQuiz, shortenerQuiz, videoQuiz } from './caseQuizzes'
+import { ridesQuiz, suggestionsQuiz, syncQuiz, ticketsQuiz } from './moreCaseQuizzes'
 import { cleanCodeQuiz, couplingQuiz, patternsQuiz, refactoringQuiz, solidQuiz } from './codeQuizzes'
 import { failureQuiz, queueQuiz, rateLimitQuiz, ringQuiz, servicesQuiz } from './distributedQuizzes'
 import { loadBalancingQuiz } from './loadBalancingQuiz'
@@ -200,6 +203,26 @@ export const lessons: Lesson[] = [
     id: 'video-streaming', title: 'Video streaming',
     intro: 'Few people upload and very many watch. Design both sides, for good connections and bad ones, all over the world.',
     Lab: VideoLab, Article: VideoLesson, missionCount: videoMissions.length, quiz: videoQuiz,
+  },
+  {
+    id: 'ride-sharing', title: 'Ride sharing',
+    intro: 'Thousands of cars move all the time, and one of them should come to you. Take in every position, and find the nearest driver at once.',
+    Lab: RidesLab, Article: RidesLesson, missionCount: ridesMissions.length, quiz: ridesQuiz,
+  },
+  {
+    id: 'ticket-sales', title: 'Ticket sales',
+    intro: 'Everybody wants the best seats, at ten o’clock sharp. Sell each one exactly once, and survive the rush.',
+    Lab: TicketsLab, Article: TicketsLesson, missionCount: ticketsMissions.length, quiz: ticketsQuiz,
+  },
+  {
+    id: 'file-sync', title: 'File sync',
+    intro: 'Save a file here and open it there. Move as little data as possible, and tell every device what is new.',
+    Lab: SyncLab, Article: SyncLesson, missionCount: syncMissions.length, quiz: syncQuiz,
+  },
+  {
+    id: 'search-suggestions', title: 'Search suggestions',
+    intro: 'Guess what somebody is looking for while they type. Every letter is a request, and a late answer is worthless.',
+    Lab: SuggestionsLab, Article: SuggestionsLesson, missionCount: suggestionsMissions.length, quiz: suggestionsQuiz,
   },
   {
     id: 'clean-code', title: 'Clean code',

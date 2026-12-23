@@ -6,6 +6,7 @@ import type { Track } from '../content/course'
 import { lessonPath, lessons } from '../content/lessons'
 import { passMark } from '../content/quiz'
 import { testKey, tests } from '../content/tests'
+import { interviewKey, interviews } from '../interview/interviews'
 import { useAllProgress } from '../progress'
 import type { Config } from '../sim/loadBalancer'
 import { useTrackProgress } from './useTrackProgress'
@@ -54,7 +55,10 @@ export function SubjectPage({ track }: { track: Track }) {
           <div>
             <h1 className="text-[clamp(2.25rem,4.5vw,3.25rem)]">{track.headline}</h1>
             <p className="mt-4 max-w-[48ch] text-lg">{track.intro}</p>
-            {next && <Link to={lessonPath(next)} className="btn mt-6 bg-accent text-[#10223a]">{started ? 'Continue' : 'Start'} with {next.title}</Link>}
+            <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3">
+              {next && <Link to={lessonPath(next)} className="btn bg-accent text-[#10223a]">{started ? 'Continue' : 'Start'} with {next.title}</Link>}
+              <Link to="#interviews" className="inline-flex min-h-11 items-center font-semibold underline underline-offset-4">Practice an interview</Link>
+            </div>
           </div>
           {track.id === 'system-design' ? <ServerDemo /> : <CodeDemo />}
         </div>
@@ -95,6 +99,30 @@ export function SubjectPage({ track }: { track: Track }) {
               </ul>
             </section>
           ))}
+        </div>
+      </section>
+      <section id="interviews" className="bg-band">
+        <div className="wrap grid gap-x-12 gap-y-8 py-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:py-16">
+          <div>
+            <h2 className="text-3xl">Interview practice</h2>
+            <p className="mt-3 max-w-[48ch] text-lg">{track.id === 'system-design'
+              ? 'You get a vague task, and you have to ask the right questions. Then you draw a system, and it is tested with real load.'
+              : 'You get a vague task, and you have to ask the right questions. Then you write the code, and hidden tests check it.'}</p>
+            <p className="mt-3 max-w-[48ch]">Each one takes about 35 minutes and ends with a verdict and what to learn next.</p>
+          </div>
+          <ul className="grid gap-3">
+            {interviews.filter((x) => x.track === track.id).map((x) => {
+              const best = all[interviewKey(x)]?.quizScore ?? 0
+              return (
+                <li key={x.id}>
+                  <Link to={`/interview/${x.id}`} className="flex min-h-16 flex-wrap items-center justify-between gap-x-6 gap-y-1 rounded-xl bg-panel px-5 py-3 text-ink hover:underline">
+                    <span><strong className="block font-display text-lg leading-tight">{x.title}</strong><span className="text-muted">{x.about}</span></span>
+                    <span className="text-sm font-semibold">{best > 0 ? `Best ${best} of 100` : `${x.minutes} minutes`}</span>
+                  </Link>
+                </li>
+              )
+            })}
+          </ul>
         </div>
       </section>
     </>

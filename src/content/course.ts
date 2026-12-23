@@ -13,6 +13,7 @@ export const tracks: Track[] = [
       { title: 'Data', lessons: ['SQL and NoSQL', 'Indexing', 'Replication', 'Sharding', 'CAP theorem'] },
       { title: 'Distributed systems', lessons: ['Message queues', 'Microservices', 'Consistent hashing', 'Rate limiting', 'Handling failure'] },
       { title: 'Case studies', lessons: ['URL shortener', 'Chat app', 'News feed', 'Video streaming'] },
+      { title: 'More case studies', lessons: ['Ride sharing', 'Ticket sales', 'File sync', 'Search suggestions'] },
     ],
   },
   {

@@ -25,6 +25,14 @@ const HIDDEN: Kind[] = ['cache', 'db', 'queue', 'worker', 'bus']
 export interface Placed { count: number; followers: number; x?: number; y?: number }
 export interface Design { parts: Partial<Record<Kind, Placed>>; links: [Place, Place][]; choice: string }
 export const linked = (d: Design, a: Place, b: Place) => d.links.some(([x, y]) => (x === a && y === b) || (x === b && y === a))
+/** Changes to a design. Each returns a new one. */
+export const withPart = (d: Design, kind: Kind, change: Partial<Placed> = {}): Design => ({ ...d, parts: { ...d.parts, [kind]: { count: 1, followers: 0, ...d.parts[kind], ...change } } })
+export const withoutPart = (d: Design, kind: Kind): Design => {
+  const { [kind]: _, ...rest } = d.parts
+  return { ...d, parts: rest, links: d.links.filter((l) => !l.includes(kind)) }
+}
+export const withLink = (d: Design, a: Place, b: Place): Design => (linked(d, a, b) ? d : { ...d, links: [...d.links, [a, b]] })
+export const toggledLink = (d: Design, a: Place, b: Place): Design => (linked(d, a, b) ? { ...d, links: d.links.filter((l) => !(l.includes(a) && l.includes(b))) } : withLink(d, a, b))
 export const costOf = (d: Design) => kinds.reduce((sum, k) => {
   const p = d.parts[k]
   return p ? sum + parts[k].price * p.count * (k === 'db' ? 1 + p.followers : 1) : sum
@@ -103,6 +111,23 @@ export class Board {
     else if (!this.enter(flow, 'server', rate)) return
     else if (!this.link('server', 'storage')) return this.fail(flow, 'The web servers are not connected to the file storage.')
     this.use(flow, 'storage', rate)
+  }
+
+  /** Answers that are the same for many people. `hit` is the share that a CDN gives by itself. Returns how many requests reach the web servers. */
+  cached(flow: Flow, rate: number, hit: number): number {
+    if (!this.link('users', 'cdn')) return this.enter(flow, 'server', rate) ? rate : 0
+    const spread = this.link('cdn', 'balancer') && this.link('balancer', 'server')
+    if (!spread && !this.link('cdn', 'server')) {
+      this.fail(flow, 'The CDN has nowhere to get the answers from. Connect it to the load balancer or the web servers.')
+      return 0
+    }
+    if (!spread) this.direct.add('server')
+    const missed = rate * (1 - hit)
+    flow.ms += EDGE + (1 - hit) * TRIP
+    this.use(flow, 'cdn', rate)
+    if (spread) this.use(flow, 'balancer', missed)
+    this.use(flow, 'server', missed, (1 - hit) * MS.server)
+    return missed
   }
 
   /** Slow work. In a queue it runs in the background; otherwise the caller waits for it. */

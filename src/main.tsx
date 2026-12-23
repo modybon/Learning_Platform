@@ -7,6 +7,7 @@ import { createRoot } from 'react-dom/client'
 import { BrowserRouter, Route, Routes } from 'react-router'
 import { Layout } from './components/Layout'
 import { trackPath, tracks } from './content/course'
+import { InterviewPage } from './pages/InterviewPage'
 import { LessonPage } from './pages/LessonPage'
 import { NotFoundPage } from './pages/NotFoundPage'
 import { StartPage } from './pages/StartPage'
@@ -24,6 +25,7 @@ createRoot(document.getElementById('root')!).render(
           <Route path="learn/:id" element={<LessonPage />} />
           <Route path="learn/:id/quiz" element={<QuizPage />} />
           <Route path="test/:id" element={<TestPage />} />
+          <Route path="interview/:id" element={<InterviewPage />} />
           <Route path="*" element={<NotFoundPage />} />
         </Route>
       </Routes>

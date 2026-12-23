@@ -2,6 +2,7 @@ import { useEffect } from 'react'
 import { Link, matchPath, Outlet, useLocation } from 'react-router'
 import { trackOf, trackPath, tracks } from '../content/course'
 import { findLesson } from '../content/lessons'
+import { findInterview } from '../interview/interviews'
 import { findTest } from '../content/tests'
 
 /** The subject that a page belongs to, also for its lessons, quizzes and tests. */
@@ -9,15 +10,18 @@ function subjectAt(pathname: string) {
   const id = (pattern: string) => matchPath(pattern, pathname)?.params.id
   const lesson = findLesson(id('/learn/:id/*'))
   const test = findTest(id('/test/:id'))
-  return tracks.find((t) => trackPath(t) === pathname) ?? (lesson && trackOf(lesson.title)) ?? (test && trackOf(test.module))
+  const interview = findInterview(id('/interview/:id'))
+  return tracks.find((t) => trackPath(t) === pathname || t.id === interview?.track) ?? (lesson && trackOf(lesson.title)) ?? (test && trackOf(test.module))
 }
 
 export function Layout() {
-  const { pathname } = useLocation()
+  const { pathname, hash, key } = useLocation()
   const current = subjectAt(pathname)
   useEffect(() => {
-    window.scrollTo(0, 0)
-  }, [pathname])
+    const target = hash && document.getElementById(hash.slice(1))
+    if (target) target.scrollIntoView()
+    else window.scrollTo(0, 0)
+  }, [pathname, hash, key])
   return (
     <div className="flex min-h-dvh flex-col">
       <a href="#main" className="btn absolute left-4 top-2 z-10 -translate-y-20 bg-accent text-[#10223a] focus:translate-y-0">Skip to content</a>

@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import { DesignBoard } from '../components/DesignBoard'
 import { useProgress } from '../progress'
 import {
-  costOf, emptyDesign, judge, kinds, linked, MAX_COUNT, MAX_FOLLOWERS, MAX_SHARDS, missionsOf, parts,
+  costOf, emptyDesign, judge, kinds, linked, MAX_COUNT, MAX_FOLLOWERS, MAX_SHARDS, missionsOf, parts, toggledLink, withLink, withoutPart, withPart,
   type Design, type Kind, type Place, type Report, type Study,
 } from '../sim/design'
 import { Choice, LabFrame, MissionPanel, plainButton, primaryButton, useMissionCheck, useTimers } from './shared'
@@ -39,7 +39,7 @@ function Stepper({ label, value, min, max, onChange }: { label: string; value: n
   )
 }
 
-function Inspector({ design, selected, onChange, onLink, onRemove }: {
+export function Inspector({ design, selected, onChange, onLink, onRemove }: {
   design: Design; selected: Place; onChange: (kind: Kind, change: { count?: number; followers?: number }) => void; onLink: (a: Place, b: Place) => void; onRemove: (kind: Kind) => void
 }) {
   const placed = selected === 'users' ? undefined : design.parts[selected]
@@ -103,20 +103,8 @@ export function DesignLab<Load>({ lessonId, study }: { lessonId: string; study: 
       // The design still works until the page is closed.
     }
   }
-  const add = (kind: Kind) => {
-    change({ ...design, parts: { ...design.parts, [kind]: { count: 1, followers: 0 } } })
-    setSelected(kind)
-  }
-  const remove = (kind: Kind) => {
-    const { [kind]: _, ...rest } = design.parts
-    change({ ...design, parts: rest, links: design.links.filter((l) => !l.includes(kind)) })
-    setSelected(null)
-  }
-  const connect = (a: Place, b: Place) => { if (!linked(design, a, b)) change({ ...design, links: [...design.links, [a, b]] }) }
-  const toggleLink = (a: Place, b: Place) => {
-    if (linked(design, a, b)) change({ ...design, links: design.links.filter((l) => !(l.includes(a) && l.includes(b))) })
-    else connect(a, b)
-  }
+  const add = (kind: Kind) => { change(withPart(design, kind)); setSelected(kind) }
+  const remove = (kind: Kind) => { change(withoutPart(design, kind)); setSelected(null) }
   const send = () => {
     setSending(true)
     setSelected(null)
@@ -168,7 +156,7 @@ export function DesignLab<Load>({ lessonId, study }: { lessonId: string; study: 
         </ul>
       </section>
       <div className="relative bg-[#e6f4fc] dark:bg-[#0e1d30]">
-        <DesignBoard design={design} selected={selected} busy={fresh?.report.busy ?? null} running={sending} onSelect={(p) => !sending && setSelected(p)} onConnect={(a, b) => !sending && connect(a, b)} onMove={(kind, x, y) => { const p = design.parts[kind]; if (p) { const next = { ...design, parts: { ...design.parts, [kind]: { ...p, x, y } } }; change(next); if (fresh) setResult({ ...fresh, design: next }) } }} />
+        <DesignBoard design={design} selected={selected} busy={fresh?.report.busy ?? null} running={sending} onSelect={(p) => !sending && setSelected(p)} onConnect={(a, b) => !sending && change(withLink(design, a, b))} onMove={(kind, x, y) => { const next = withPart(design, kind, { x, y }); change(next); if (fresh) setResult({ ...fresh, design: next }) }} />
       </div>
       <div className="grow border-t border-line p-4 sm:px-6">
         {result && !selected && (
@@ -187,7 +175,7 @@ export function DesignLab<Load>({ lessonId, study }: { lessonId: string; study: 
           </section>
         )}
         {selected
-          ? <Inspector design={design} selected={selected} onLink={toggleLink} onRemove={remove} onChange={(kind, c) => change({ ...design, parts: { ...design.parts, [kind]: { ...design.parts[kind]!, ...c } } })} />
+          ? <Inspector design={design} selected={selected} onLink={(a, b) => change(toggledLink(design, a, b))} onRemove={remove} onChange={(kind, c) => change(withPart(design, kind, c))} />
           : !result && <p className="text-muted">Add parts, then connect them: drag from an orange dot to another part, or select a part and tick its connections. Send traffic to test your design.</p>}
         {selected && result && <button type="button" className={`${plainButton} mt-4`} onClick={() => setSelected(null)}>Show the test results</button>}
       </div>

@@ -2,10 +2,11 @@
 
 An interactive website that teaches system design and software engineering. You learn by doing: every lesson has a live simulation to experiment with, a short article, and a quiz.
 
-- **System design:** 21 lessons, such as load balancing, caching, sharding and the CAP theorem
+- **System design:** 25 lessons, such as load balancing, caching, sharding and the CAP theorem, with eight case studies
 - **Software engineering:** 17 lessons, such as clean code, unit tests, version control and technical debt
 - **In every lesson:** a 2D or 3D lab with four missions, and a quiz with eight questions on its own page
 - **In every module:** a longer test on how its topics connect and differ
+- **Interview practice:** eight mock interviews of about 35 minutes. In system design, you draw a system that is tested with load. In software engineering, you write code that hidden tests check.
 
 There is no account and no database. Your progress is saved in your own browser.
 
@@ -73,6 +74,7 @@ Then open <http://localhost:5173>.
 | `src/labs` | The interactive part of each lesson |
 | `src/lessons` | The written part of each lesson |
 | `src/content` | Course outline, quiz questions and module tests |
+| `src/interview` | The mock interviews and the code runner |
 | `src/components`, `src/pages` | The interface |
 
 Built with React, TypeScript, Vite, Tailwind CSS, React Flow, Three.js and Vitest.

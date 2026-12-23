@@ -1,5 +1,6 @@
 import { codeQuality } from './codeTest'
 import { delivery } from './deliveryTest'
+import { moreCases } from './moreCasesTest'
 import { planning } from './planningTest'
 import { testing } from './testingTest'
 import type { Question } from './quiz'
@@ -894,6 +895,7 @@ export const tests: ModuleTest[] = [
   { id: 'data', module: 'Data', title: 'Data test', minutes: 30, questions: data },
   { id: 'distributed-systems', module: 'Distributed systems', title: 'Distributed systems test', minutes: 30, questions: distributed },
   { id: 'case-studies', module: 'Case studies', title: 'Case studies test', minutes: 30, questions: cases },
+  { id: 'more-case-studies', module: 'More case studies', title: 'More case studies test', minutes: 30, questions: moreCases },
   { id: 'code-quality', module: 'Code quality', title: 'Code quality test', minutes: 30, questions: codeQuality },
   { id: 'testing', module: 'Testing', title: 'Testing module test', minutes: 30, questions: testing },
   { id: 'delivery', module: 'Delivery', title: 'Delivery test', minutes: 30, questions: delivery },

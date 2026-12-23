@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { chat, feed, shortener, video } from './cases'
+import { rides, suggestions, sync, tickets } from './moreCases'
 import { Board, costOf, emptyDesign, judge, kinds, MAX_COUNT, type Design, type Kind, type Place, type Study } from './design'
 
 const PRIVATE: Kind[] = ['cache', 'db', 'queue', 'worker', 'bus']
@@ -58,6 +59,30 @@ const expected: [string, Study<never>, { needs: Kind[]; choice?: string[] }[]][]
     { needs: ['server', 'db', 'storage', 'queue', 'worker'] },
     { needs: ['server', 'db', 'storage', 'queue', 'worker', 'cdn', 'balancer'] },
     { needs: ['server', 'db', 'storage', 'queue', 'worker', 'cdn', 'balancer'], choice: ['adaptive'] },
+  ]],
+  ['ride sharing', rides as unknown as Study<never>, [
+    { needs: ['server', 'db'] },
+    { needs: ['server', 'db', 'balancer', 'cache'], choice: ['squares'] },
+    { needs: ['server', 'db', 'balancer', 'cache', 'socket', 'bus'], choice: ['squares'] },
+    { needs: ['server', 'db', 'balancer', 'cache', 'socket', 'bus'], choice: ['squares'] },
+  ]],
+  ['ticket sales', tickets as unknown as Study<never>, [
+    { needs: ['server', 'db'] },
+    { needs: ['server', 'db', 'balancer', 'cache'], choice: ['atomic'] },
+    { needs: ['server', 'db', 'balancer', 'cache', 'queue', 'worker'], choice: ['atomic'] },
+    { needs: ['server', 'db', 'balancer', 'cache', 'queue', 'worker'], choice: ['atomic'] },
+  ]],
+  ['file sync', sync as unknown as Study<never>, [
+    { needs: ['server', 'db', 'storage'] },
+    { needs: ['server', 'db', 'storage'], choice: ['blocks'] },
+    { needs: ['server', 'db', 'storage', 'balancer', 'socket', 'bus'], choice: ['blocks'] },
+    { needs: ['server', 'db', 'storage', 'balancer', 'socket', 'bus'], choice: ['blocks'] },
+  ]],
+  ['search suggestions', suggestions as unknown as Study<never>, [
+    { needs: ['server', 'db'] },
+    { needs: ['server', 'db', 'cdn', 'balancer'], choice: ['lists'] },
+    { needs: ['server', 'db', 'cdn', 'balancer', 'queue', 'worker'], choice: ['lists'] },
+    { needs: ['server', 'db', 'cdn', 'balancer', 'queue', 'worker', 'cache'], choice: ['lists'] },
   ]],
 ]
 
