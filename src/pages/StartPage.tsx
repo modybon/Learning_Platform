@@ -3,9 +3,12 @@ import { Link } from 'react-router'
 import { QuestionCard } from '../components/QuestionCard'
 import { RescueScene } from '../components/RescueScene'
 import { TangleScene } from '../components/TangleScene'
-import { trackPath, tracks, type Track } from '../content/course'
+import { Bar, TotalProgress } from '../components/TotalProgress'
+import { course, trackPath, tracks, type Track } from '../content/course'
 import { lessonPath } from '../content/lessons'
 import { isAnswered, isCorrect, layoutOf, type Answer, type Question } from '../content/quiz'
+import { totalOf } from '../content/total'
+import { useAllProgress } from '../progress'
 import { useTrackProgress } from './useTrackProgress'
 
 /** Leads into a subject, or back to where the visitor stopped. */
@@ -49,11 +52,36 @@ function TryQuestion() {
   )
 }
 
+/** Shown once there is something to show, so that new visitors begin with the scene. */
+function Progress() {
+  const all = useAllProgress()
+  const total = totalOf(course, all)
+  if (total.percent === 0) return null
+  return (
+    <section className="wrap grid gap-x-12 gap-y-6 py-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:items-end">
+      <TotalProgress title="Your total progress" total={total} />
+      <ul className="grid gap-x-10 gap-y-5 sm:grid-cols-2">
+        {tracks.map((t) => {
+          const { percent, lessons } = totalOf(t.modules, all)
+          return (
+            <li key={t.id}>
+              <Link to={trackPath(t)} className="flex justify-between gap-3 font-semibold hover:underline"><span>{t.title}</span><span className="tabular-nums">{percent}%</span></Link>
+              <Bar percent={percent} className="mt-2 h-3" />
+              <p className="mt-2 text-sm">{lessons[0]} of {lessons[1]} lessons complete</p>
+            </li>
+          )
+        })}
+      </ul>
+    </section>
+  )
+}
+
 export function StartPage() {
   const [design, engineering] = tracks
   return (
     <>
       <title>Engineering lab</title>
+      <Progress />
       <RescueScene><Enter track={design} /></RescueScene>
       <TangleScene><Enter track={engineering} /></TangleScene>
       <TryQuestion />

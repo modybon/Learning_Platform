@@ -8,6 +8,8 @@ An interactive website that teaches system design and software engineering. You 
 - **In every module:** a longer test on how its topics connect and differ
 - **Interview practice:** eight mock interviews of about 35 minutes. In system design, you draw a system that is tested with load. In software engineering, you write code that hidden tests check.
 
+**Use it online:** <https://modybon.github.io/Learning_Platform/>
+
 There is no account and no database. Your progress is saved in your own browser.
 
 ## Setup
@@ -48,6 +50,12 @@ Run these in the project folder.
 | `docker compose down -v` | Remove the container and its installed packages |
 
 The page updates by itself when you save a file in `src`.
+
+## Publishing
+
+Every push to `main` runs the type check, the tests and the build on GitHub, and then publishes the site with GitHub Pages. If a check fails, the old version stays online. The steps are in `.github/workflows/deploy.yml`.
+
+In a fork, first open **Settings > Pages** and choose **GitHub Actions** as the source.
 
 ## Run it without Docker
 

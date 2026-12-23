@@ -1,12 +1,14 @@
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { FlowDiagram } from '../components/FlowDiagram'
+import { Bar, TotalProgress } from '../components/TotalProgress'
 import { useSimulation } from '../components/useSimulation'
 import type { Track } from '../content/course'
 import { lessonPath, lessons } from '../content/lessons'
 import { passMark } from '../content/quiz'
 import { testKey, tests } from '../content/tests'
 import { interviewKey, interviews } from '../interview/interviews'
+import { totalOf } from '../content/total'
 import { useAllProgress } from '../progress'
 import type { Config } from '../sim/loadBalancer'
 import { useTrackProgress } from './useTrackProgress'
@@ -64,12 +66,21 @@ export function SubjectPage({ track }: { track: Track }) {
         </div>
       </section>
       <section className="wrap py-12 lg:py-16">
-        <h2 className="text-3xl">Modules</h2>
-        <p className="mt-2 text-muted">Start anywhere. Each finished module ends with a test that connects its topics.</p>
+        <div className="grid items-end gap-x-10 gap-y-8 lg:grid-cols-2">
+          <div>
+            <h2 className="text-3xl">Modules</h2>
+            <p className="mt-2 text-muted">Start anywhere. Each module ends with a test that connects its topics.</p>
+          </div>
+          <TotalProgress title="Your progress" total={totalOf(track.modules, all)} />
+        </div>
         <div className="mt-8 grid gap-x-10 gap-y-9 sm:grid-cols-2 lg:grid-cols-3">
           {track.modules.map((module) => (
             <section key={module.title}>
-              <h3 className="border-b-2 border-ink pb-2 text-xl">{module.title}</h3>
+              <div className="flex items-end justify-between gap-3 pb-2">
+                <h3 className="text-xl">{module.title}</h3>
+                <span className="text-sm font-semibold tabular-nums">{totalOf([module], all).percent}%<span className="sr-only"> complete</span></span>
+              </div>
+              <Bar percent={totalOf([module], all).percent} className="mb-2 h-2" />
               <ul>
                 {module.lessons.map((title) => {
                   const lesson = lessons.find((l) => l.title === title)
